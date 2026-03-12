@@ -40,7 +40,7 @@ export function repl(STATE) {
         if (arg) {
             [command, args] = arg;
             await COMMANDS[command]();
-        }    
+        }
         rl.prompt();
     });
 
