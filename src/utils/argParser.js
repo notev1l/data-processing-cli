@@ -1,6 +1,6 @@
 export function argParser(commandLine) {
-    const command = ['up', 'cd', 'ls', 'csv-to-json', 'json-to-csv', 'count', 'hash', 'hash-compare', 'encrypt', 'decrypt', 'log-stats']
-        .find(e => commandLine.split(' ')[0].includes(e));
+    const command = ['.exit', 'up', 'cd', 'ls', 'csv-to-json', 'json-to-csv', 'count', 'hash', 'hash-compare', 'encrypt', 'decrypt', 'log-stats']
+        .find(e => commandLine.split(' ')[0] === e);
         
     const args = commandLine.split(' ').slice(1);
 
