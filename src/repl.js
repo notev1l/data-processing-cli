@@ -2,6 +2,7 @@ import readline from 'readline';
 import { argParser } from './utils/argParser.js';
 import { moveUp, changeDir, listFiles } from "./navigation.js";
 import { csvToJson } from './commands/csvToJson.js';
+import { count } from './commands/count.js';
 
 export function repl(STATE) {
 
@@ -9,7 +10,7 @@ export function repl(STATE) {
     let args;
 
     const COMMANDS = {
-        '.exit': () => rl.close(), 
+        '.exit': () => rl.close(),
         up: () => moveUp(STATE),
         cd: () => changeDir(STATE, args),
         ls: () => listFiles(STATE),
