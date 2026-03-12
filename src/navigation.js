@@ -10,13 +10,12 @@ export function moveUp(STATE) {
     console.log(`Already in the root directory: ${STATE.cwd}`);
 }
 
-export async function changeDir(STATE, newPath) {
-    const resolvedPath =  path.resolve(path.join(STATE.cwd, ...newPath));
-    
+export async function changeDir(STATE, args) {    
     try {
-        if (!newPath.length) {
+        if (!args.path) {
             throw new Error("provide path to the directory");
         }
+        const resolvedPath = path.resolve(path.join(STATE.cwd, args.path));
         if (await fsPromises.access(resolvedPath)) {
             throw new Error("directory not found");
         }
