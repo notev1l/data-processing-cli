@@ -9,6 +9,7 @@ export function repl(STATE) {
     let args;
 
     const COMMANDS = {
+        '.exit': () => rl.close(), 
         up: () => moveUp(STATE),
         cd: () => changeDir(STATE, args),
         ls: () => listFiles(STATE),
@@ -34,12 +35,16 @@ export function repl(STATE) {
 
 
     rl.on('line', async (input) => {
-        [command, args] = argParser(input);
-        await COMMANDS[command]();
+        const arg = argParser(input);
+        if (arg) {
+            [command, args] = arg;
+            await COMMANDS[command]();
+        }    
         rl.prompt();
     });
 
     rl.on('close', () => {
         console.log('Thank you for using Data Processing CLI!');
+        process.exit()
     })
 }
