@@ -7,6 +7,7 @@ import { PassThrough, Transform } from 'stream'
 export async function hash(STATE, args) {
     try {
         await fsPrmises.access(args.input)
+        args.algorithm = args.algorithm ? args.algorithm : 'sha256';
         if (!['sha256', 'md5', 'sha512'].find(e => args.algorithm === e)) {
             throw new Error;
         }
