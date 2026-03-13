@@ -45,6 +45,6 @@ export async function csvToJson(STATE, args) {
     await pipeline(readable, convertFile, writable)
     console.log('CSV to JSON was converted successfully!');
   } catch (err) {
-    console.log('Operation failed');
+    console.error('Operation failed');
   }
 }
