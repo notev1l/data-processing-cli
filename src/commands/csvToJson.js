@@ -2,10 +2,15 @@ import { Transform } from 'stream'
 import { pipeline } from 'stream/promises'
 import fs from 'fs'
 import fsPromises from 'fs/promises'
+import path from 'path'
 
 export async function csvToJson(STATE, args) {
+
   try {
     await fsPromises.access(args.input)
+    if (!args.output || path.extname(args.output) !== '.json' || path.extname(args.input) !== '.csv') {
+      throw new Error;
+    }
   } catch (err) {
     console.error('Operation failed')
     return
@@ -36,5 +41,10 @@ export async function csvToJson(STATE, args) {
 
   convertFile.result = []
 
-  await pipeline(readable, convertFile, writable)
+  try {
+    await pipeline(readable, convertFile, writable)
+    console.log('CSV to JSON was converted successfully!');
+  } catch (err) {
+    console.log('Operation failed');
+  }
 }
