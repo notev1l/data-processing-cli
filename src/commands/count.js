@@ -30,9 +30,10 @@ export async function count(STATE, args) {
       callback();
     },
     transform(chunk, encoding, callback) {
-      this.characters += chunk.toString().replace(/\r/g, '').length;
-      this.lines += chunk.toString().replace(/\r/g, '').split('\n').length;
-      this.words += chunk.toString().replace(/\r/g, '').split(' ').length;
+      const text = chunk.toString().replace(/\r/g, '');
+      this.characters += text.length;
+      this.lines += text.split('\n').length;
+      this.words += text.split(' ').length;
       callback();
     },
     flush(callback) {
