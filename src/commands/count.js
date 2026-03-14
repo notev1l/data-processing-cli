@@ -2,18 +2,22 @@ import fs from 'fs'
 import { Transform, Writable } from 'stream'
 import { pipeline } from 'stream/promises'
 import fsPromises from 'fs/promises'
+import { pathResolver } from '../utils/pathResolver.js';
 
 export async function count(STATE, args) {
 
+  let resolvedInput;
+
   try {
     if (args.input === undefined) throw new Error;
-    await fsPromises.access(args.input);
+    resolvedInput = pathResolver(STATE, args.input)
+    await fsPromises.access(resolvedInput);
   } catch (err) {
     console.error('Operation failed');
     return;
   }
 
-  const readable = fs.createReadStream(args.input, { encoding: 'utf-8' })
+  const readable = fs.createReadStream(resolvedInput, { encoding: 'utf-8' })
 
   const writable = new Writable({
     write(chunk, encoding, callback) {

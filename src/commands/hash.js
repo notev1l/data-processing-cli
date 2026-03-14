@@ -3,10 +3,18 @@ import fsPrmises from 'fs/promises'
 import crypto from 'crypto'
 import { pipeline } from 'stream/promises'
 import { PassThrough, Transform } from 'stream'
+import { pathResolver } from '../utils/pathResolver.js'
 
 export async function hash(STATE, args) {
+    
+    let resolvedInput;
+
     try {
-        await fsPrmises.access(args.input)
+        if (!args.input) {
+            throw new Error;
+        }
+        resolvedInput = pathResolver(STATE, args.input);
+        await fsPrmises.access(resolvedInput)
         args.algorithm = args.algorithm ? args.algorithm : 'sha256';
         if (!['sha256', 'md5', 'sha512'].find(e => args.algorithm === e)) {
             throw new Error;
@@ -16,8 +24,8 @@ export async function hash(STATE, args) {
         return
     }
 
-    const outputPath = `${args.input}.${args.algorithm}`;
-    const readable = fs.createReadStream(args.input)
+    const resolvedOutput = pathResolver(STATE, `${args.input}.${args.algorithm}`);
+    const readable = fs.createReadStream(resolvedInput)
     let writable = [];
     const hash = crypto.createHash(args.algorithm);
     hash.setEncoding('hex');
@@ -34,7 +42,7 @@ export async function hash(STATE, args) {
     writable.push(pass);
 
     if (Object.hasOwn(args, 'save')) {
-        writable.push(fs.createWriteStream(outputPath));
+        writable.push(fs.createWriteStream(resolvedOutput));
     }
     
     try {

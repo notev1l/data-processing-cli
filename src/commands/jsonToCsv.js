@@ -3,20 +3,30 @@ import { pipeline } from 'stream/promises'
 import fs from 'fs'
 import fsPromises from 'fs/promises'
 import path from 'path'
+import { pathResolver } from '../utils/pathResolver.js'
 
 export async function jsonToCsv(STATE, args) {
+
+    let resolvedInput;
+    let resolvedOutput;
+
     try {
-    await fsPromises.access(args.input)
-    if (!args.output || path.extname(args.output) !== '.csv' || path.extname(args.input) !== '.json') {
-        throw new Error;
-    }
+        if (!args.output || !args.input) {
+            throw new Error;
+        }
+        resolvedInput = pathResolver(STATE, args.input);
+        resolvedOutput = pathResolver(STATE, args.output);
+        await fsPromises.access(resolvedInput)
+        if (path.extname(resolvedOutput) !== '.csv' || path.extname(resolvedInput) !== '.json') {
+            throw new Error;
+        }
     } catch (err) {
         console.error('Invalid input')
         return
     }
 
-    const readable = fs.createReadStream(args.input, {encoding: 'utf-8'})
-    const writable = fs.createWriteStream(args.output)
+    const readable = fs.createReadStream(resolvedInput, {encoding: 'utf-8'})
+    const writable = fs.createWriteStream(resolvedOutput)
 
     const convertFile = new Transform({
         transform(chunk, encoding, callback) {
