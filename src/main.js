@@ -1,12 +1,12 @@
 import path from 'path';
+import os from 'os';
 import { repl } from './repl.js';
 
 function main() {
-    const ROOT = path.resolve('');
 
     let STATE = {
-        ROOT,
-        cwd: ROOT,
+        ROOT: os.homedir(),
+        cwd: path.resolve(''),
     }
 
     repl(STATE);
