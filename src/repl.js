@@ -2,7 +2,13 @@ import readline from 'readline';
 import { argParser } from './utils/argParser.js';
 import { moveUp, changeDir, listFiles } from "./navigation.js";
 import { csvToJson } from './commands/csvToJson.js';
+import { jsonToCsv } from './commands/jsonToCsv.js';
 import { count } from './commands/count.js';
+import { hash } from './commands/hash.js';
+import { hashCompare } from './commands/hashCompare.js';
+import { encrypt } from './commands/encrypt.js';
+import { decrypt } from './commands/decrypt.js';
+import { logStats } from './commands/logStats.js';
 
 export function repl(STATE) {
 

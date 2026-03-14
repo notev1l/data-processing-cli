@@ -1,7 +1,6 @@
 export function argParser(commandLine) {
     const command = ['.exit', 'up', 'cd', 'ls', 'csv-to-json', 'json-to-csv', 'count', 'hash', 'hash-compare', 'encrypt', 'decrypt', 'log-stats']
-        .find(e => commandLine.split(' ')[0] === e);
-        
+        .find(e => commandLine.split(' ')[0] === e);    
     
     const possibleArgs = new Set(['--input', '--output', '--algorithm', '--save', '--hash', '--password']);
     const args = commandLine.split(' ').slice(1);
@@ -9,7 +8,7 @@ export function argParser(commandLine) {
     let parsedArgs = {};
 
     if (!command) {
-        console.log('Command not found...');
+        console.log('Invalid input');
         return;
     }
 
