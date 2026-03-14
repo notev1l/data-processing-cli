@@ -3,12 +3,21 @@ import { pipeline } from 'stream/promises'
 import fs from 'fs'
 import fsPromises from 'fs/promises'
 import path from 'path'
+import { pathResolver } from '../utils/pathResolver.js'
 
 export async function csvToJson(STATE, args) {
 
+  let resolvedInput;
+  let resolvedOutput;
+
   try {
-    await fsPromises.access(args.input)
-    if (!args.output || path.extname(args.output) !== '.json' || path.extname(args.input) !== '.csv') {
+    if (!args.output || !args.input) {
+      throw new Error;
+    }
+    resolvedInput = pathResolver(STATE, args.input);
+    resolvedOutput = pathResolver(STATE, args.output);
+    await fsPromises.access(resolvedInput)
+    if (path.extname(resolvedOutput) !== '.json' || path.extname(resolvedInput) !== '.csv') {
       throw new Error;
     }
   } catch (err) {
@@ -16,30 +25,33 @@ export async function csvToJson(STATE, args) {
     return
   }
 
-  const readable = fs.createReadStream(args.input, { encoding: 'utf-8' })
-  const writable = fs.createWriteStream(args.output)
+  const readable = fs.createReadStream(resolvedInput, { encoding: 'utf-8' })
+  const writable = fs.createWriteStream(resolvedOutput)
 
+  let buffer = '';
   const convertFile = new Transform({
     transform(chunk, encoding, callback) {
-      const header = chunk.toString().split('\r\n')[0].split(',')
-      const data = chunk.toString().split('\r\n').slice(1)
-
+      buffer += chunk.toString();
+      callback();
+    },
+    flush(callback) {
+      const header = buffer.split('\n')[0].split(',')
+      const data = buffer.split('\n').slice(1)
+      const result = [];
+      
       for (const line of data) {
+        if (!line) continue;
         let lineObj = {}
         for (const [index, value] of line.split(',').entries()) {
           lineObj[header[index]] = value
         }
-        this.result.push(lineObj)
+        result.push(lineObj)
       }
-      callback()
-    },
-    flush(callback) {
-      this.push(JSON.stringify(this.result))
+
+      this.push(JSON.stringify(result))
       callback()
     },
   })
-
-  convertFile.result = []
 
   try {
     await pipeline(readable, convertFile, writable)
