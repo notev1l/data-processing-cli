@@ -4,7 +4,7 @@ import { repl } from './repl.js';
 
 function main() {
 
-    let STATE = {
+    const STATE = {
         ROOT: os.homedir(),
         cwd: path.resolve(''),
     }
