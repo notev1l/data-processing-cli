@@ -67,7 +67,9 @@ export async function logStats(STATE, args) {
   }
 
   logs.avgResponseTimeMs = totalResponseTime / results.length
-  console.log(logs)
+
+  const writable = fs.createWriteStream(output);
+  writable.write(JSON.stringify(logs, null, 2))
 
   function createWorker(workerData) {
     return new Promise((resolve, reject) => {
