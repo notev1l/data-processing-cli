@@ -6,13 +6,15 @@ import { pipeline } from 'stream/promises'
 import { pathResolver } from '../utils/pathResolver.js'
 
 export async function encrypt(STATE, args) {
-  let resolvedInput = pathResolver(STATE, args.input)
-  let resolvedOutput = pathResolver(STATE, args.output)
+  let resolvedInput;
+  let resolvedOutput;
 
   try {
     if (!args.input || !args.output || !args.password) {
       throw new Error()
     }
+    resolvedInput = pathResolver(STATE, args.input)
+    resolvedOutput = pathResolver(STATE, args.output)
     await fsPromises.access(resolvedInput)
     if (path.extname(args.output) !== '.enc') {
       throw new Error()
@@ -33,7 +35,8 @@ export async function encrypt(STATE, args) {
 
   writable.write(Buffer.concat([salt, iv]))
 
-  await pipeline(readable, cipher, writable)
+  await pipeline(readable, cipher, writable, {end: false})
 
   writable.write(cipher.getAuthTag())
+  writable.end()
 }
