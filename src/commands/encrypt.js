@@ -6,16 +6,12 @@ import { pipeline } from 'stream/promises'
 import { pathResolver } from '../utils/pathResolver.js'
 
 export async function encrypt(STATE, args) {
-  let resolvedInput;
-  let resolvedOutput;
+  const input = pathResolver(STATE, args.input);
+  const output = pathResolver(STATE, args.output);
 
   try {
-    if (!args.input || !args.output || !args.password) {
-      throw new Error()
-    }
-    resolvedInput = pathResolver(STATE, args.input)
-    resolvedOutput = pathResolver(STATE, args.output)
-    await fsPromises.access(resolvedInput)
+    if (!input || !output || !args.password) throw new Error
+    await fsPromises.access(input)
     if (path.extname(args.output) !== '.enc') {
       throw new Error()
     }
@@ -24,8 +20,8 @@ export async function encrypt(STATE, args) {
     return
   }
 
-  const readable = fs.createReadStream(resolvedInput)
-  const writable = fs.createWriteStream(resolvedOutput)
+  const readable = fs.createReadStream(input)
+  const writable = fs.createWriteStream(output)
 
   const algorithm = 'aes-256-gcm'
   const salt = crypto.randomBytes(16)

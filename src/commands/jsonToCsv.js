@@ -6,47 +6,42 @@ import path from 'path'
 import { pathResolver } from '../utils/pathResolver.js'
 
 export async function jsonToCsv(STATE, args) {
+  const input = pathResolver(STATE, args.input)
+  const output = pathResolver(STATE, args.output)
 
-    let resolvedInput;
-    let resolvedOutput;
-
-    try {
-        if (!args.output || !args.input) {
-            throw new Error;
-        }
-        resolvedInput = pathResolver(STATE, args.input);
-        resolvedOutput = pathResolver(STATE, args.output);
-        await fsPromises.access(resolvedInput)
-        if (path.extname(resolvedOutput) !== '.csv' || path.extname(resolvedInput) !== '.json') {
-            throw new Error;
-        }
-    } catch (err) {
-        console.error('Invalid input')
-        return
+  try {
+    if (!input || !output) throw new Error()
+    await fsPromises.access(input)
+    if (path.extname(output) !== '.csv' || path.extname(input) !== '.json') {
+      throw new Error()
     }
+  } catch (err) {
+    console.error('Invalid input')
+    return
+  }
 
-    const readable = fs.createReadStream(resolvedInput, {encoding: 'utf-8'})
-    const writable = fs.createWriteStream(resolvedOutput)
+  const readable = fs.createReadStream(input, { encoding: 'utf-8' })
+  const writable = fs.createWriteStream(output)
 
-    const convertFile = new Transform({
-        transform(chunk, encoding, callback) {
-            this.buffer = (this.buffer || '') + chunk.toString();
-            callback()
-        },
-        flush(callback) {
-            const data = JSON.parse(this.buffer);
-            this.push(`${Object.keys(data[0]).join(',')}\n`);
-            for (const obj of data) {
-                this.push(`${Object.values(obj).join(',')}\n`);
-            }
-            callback();
-        }
-    })
+  const convertFile = new Transform({
+    transform(chunk, encoding, callback) {
+      this.buffer = (this.buffer || '') + chunk.toString()
+      callback()
+    },
+    flush(callback) {
+      const data = JSON.parse(this.buffer)
+      this.push(`${Object.keys(data[0]).join(',')}\n`)
+      for (const obj of data) {
+        this.push(`${Object.values(obj).join(',')}\n`)
+      }
+      callback()
+    },
+  })
 
-    try {
-        await pipeline(readable, convertFile, writable)
-        console.log('JSON to CSV was converted successfully!');
-    } catch (error) {
-        console.error('Operation failed');
-    }
+  try {
+    await pipeline(readable, convertFile, writable)
+    console.log('JSON to CSV was converted successfully!')
+  } catch (error) {
+    console.error('Operation failed')
+  }
 }

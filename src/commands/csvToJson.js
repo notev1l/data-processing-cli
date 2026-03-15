@@ -7,17 +7,15 @@ import { pathResolver } from '../utils/pathResolver.js'
 
 export async function csvToJson(STATE, args) {
 
-  let resolvedInput;
-  let resolvedOutput;
+  const input = pathResolver(STATE, args.input);
+  const output = pathResolver(STATE, args.output);
 
   try {
-    if (!args.output || !args.input) {
+    if (!input || !output) {
       throw new Error;
     }
-    resolvedInput = pathResolver(STATE, args.input);
-    resolvedOutput = pathResolver(STATE, args.output);
-    await fsPromises.access(resolvedInput)
-    if (path.extname(resolvedOutput) !== '.json' || path.extname(resolvedInput) !== '.csv') {
+    await fsPromises.access(input)
+    if (path.extname(output) !== '.json' || path.extname(input) !== '.csv') {
       throw new Error;
     }
   } catch (err) {
@@ -25,8 +23,8 @@ export async function csvToJson(STATE, args) {
     return
   }
 
-  const readable = fs.createReadStream(resolvedInput, { encoding: 'utf-8' })
-  const writable = fs.createWriteStream(resolvedOutput)
+  const readable = fs.createReadStream(input, { encoding: 'utf-8' })
+  const writable = fs.createWriteStream(output)
 
   let buffer = '';
   const convertFile = new Transform({

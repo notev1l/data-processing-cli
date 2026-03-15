@@ -6,43 +6,38 @@ import { Transform } from 'stream'
 import { pathResolver } from '../utils/pathResolver.js'
 
 export async function hashCompare(STATE, args) {
+  const input = pathResolver(STATE, args.input)
+  const output = pathResolver(STATE, args.hash)
 
-    let resolvedInput;
-    let resolvedHash;
-
-    try {
-        if (!args.input && !args.hash) {
-            throw new Error;
-        }
-        resolvedInput = pathResolver(STATE, args.input);
-        resolvedHash = pathResolver(STATE, args.hash);
-        await fsPrmises.access(resolvedInput)
-        await fsPrmises.access(resolvedHash)
-        args.algorithm = args.algorithm ? args.algorithm : 'sha256';
-        if (!['sha256', 'md5', 'sha512'].find(e => args.algorithm === e)) {
-            throw new Error;
-        }
-    } catch (err) {
-        console.error('Operation failed');
-        return
+  try {
+    if (!input && !output) throw new Error()
+    await fsPrmises.access(input)
+    await fsPrmises.access(output)
+    args.algorithm = args.algorithm ? args.algorithm : 'sha256'
+    if (!['sha256', 'md5', 'sha512'].find((e) => args.algorithm === e)) {
+      throw new Error()
     }
+  } catch (err) {
+    console.error('Operation failed')
+    return
+  }
 
-    let chunks = [];
-    const format = new Transform({
-        transform(chunk, encoding, callback) {
-            chunks.push(`${args.algorithm}: ${chunk.toString()}`);
-            callback()
-        }
-    })
+  let chunks = []
+  const format = new Transform({
+    transform(chunk, encoding, callback) {
+      chunks.push(`${args.algorithm}: ${chunk.toString()}`)
+      callback()
+    },
+  })
 
-    const readFile = fs.createReadStream(resolvedInput);
-    const hash = crypto.createHash(args.algorithm);
-    hash.setEncoding('hex');
-    await pipeline(readFile, hash, format)
+  const readFile = fs.createReadStream(input)
+  const hash = crypto.createHash(args.algorithm)
+  hash.setEncoding('hex')
+  await pipeline(readFile, hash, format)
 
-    const readHash = fs.createReadStream(resolvedHash);
+  const readHash = fs.createReadStream(output)
 
-    readHash.on('data', (data) => {
-        console.log(data.toString() === chunks.join() ? 'OK' : 'MISMATCH');
-    })    
+  readHash.on('data', (data) => {
+    console.log(data.toString() === chunks.join() ? 'OK' : 'MISMATCH')
+  })
 }
