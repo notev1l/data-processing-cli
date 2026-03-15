@@ -1,5 +1,10 @@
 import path from 'path';
 
 export function pathResolver(STATE, requestedPath) {
-    return path.resolve(STATE.cwd, requestedPath);
+    try {
+        if (!requestedPath) {
+            throw new Error;
+        }
+        return path.resolve(STATE.cwd, requestedPath);
+    } catch (error) {}
 }
