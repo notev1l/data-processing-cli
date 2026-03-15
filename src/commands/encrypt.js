@@ -35,8 +35,12 @@ export async function encrypt(STATE, args) {
 
   writable.write(Buffer.concat([salt, iv]))
 
-  await pipeline(readable, cipher, writable, {end: false})
-
-  writable.write(cipher.getAuthTag())
-  writable.end()
+  try {
+    await pipeline(readable, cipher, writable, {end: false})
+    writable.write(cipher.getAuthTag())
+    writable.end()
+    console.log('Encryption successful');
+  } catch (error) {
+    console.error('Encryption failed');
+  }
 }
